@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KICKS - Tienda de Zapatillas Deportivas Premium</title>
+    <!-- Tailwind CSS para el estilizado moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconos de Lucide (Cargados de forma segura) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Configuración personalizada de Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6', // Cyan principal
+                            600: '#0d9488',
+                            900: '#111827', // Fondo oscuro
+                            accent: '#f97316' // Naranja de acento para ofertas
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+            color: #f3f4f6;
+        }
+        /* Ocultar barra de scroll pero mantener funcionalidad */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- NOTIFICACIÓN DE ENVÍO GRATIS -->
+    <div class="bg-gradient-to-r from-brand-600 to-indigo-600 text-white text-xs md:text-sm font-semibold py-2 px-4 text-center tracking-wider relative z-50">
+        🔥 ¡ENVÍO GRATUITO EN TODOS LOS PEDIDOS SUPERIORES A $99.000! 🔥
+    </div>
+
+    <!-- NAVBAR PRINCIPAL -->
+    <nav class="sticky top-0 z-40 bg-brand-900/90 backdrop-blur-md border-b border-gray-800 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logotipo Removido Totalmente - Reemplazado por Texto Minimalista Plano -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="navigateTo('home')">
+                    <span class="text-xl font-bold tracking-wider text-white uppercase">KICKS</span>
+                </div>
+
+                <!-- Enlaces de navegación de Escritorio -->
+                <div class="hidden md:flex space-x-6 text-sm font-semibold tracking-wide">
+                    <button onclick="navigateTo('home')" class="nav-link-item text-gray-300 transition-colors hover:text-brand-500">Inicio</button>
+                    <button onclick="checkRegistrationAndNavigate('shop', 'all')" class="nav-link-item text-gray-300 transition-colors hover:text-brand-500">Catálogo Completo</button>
+                    <button onclick="checkRegistrationAndNavigate('shop', 'running')" class="nav-link-item text-gray-300 transition-colors hover:text-brand-500">Running</button>
+                    <button onclick="checkRegistrationAndNavigate('shop', 'lifestyle')" class="nav-link-item text-gray-300 transition-colors hover:text-brand-500">Lifestyle</button>
+                    <button onclick="checkRegistrationAndNavigate('shop', 'basketball')" class="nav-link-item text-gray-300 transition-colors hover:text-brand-500">Basketball</button>
+                    <!-- Nueva sección Inicios de Sesión -->
+                    <button onclick="navigateTo('admin')" class="nav-link-item text-brand-500 flex items-center gap-1.5 px-3 py-1 bg-brand-500/10 border border-brand-500/20 rounded-xl hover:bg-brand-500 hover:text-black transition-all">
+                        <i data-lucide="users" class="w-4 h-4"></i> Inicios de Sesión
+                    </button>
+                </div>
+
+                <!-- Botones de Acción (Buscar, Favoritos, Carrito) -->
+                <div class="flex items-center gap-4">
+                    <!-- Buscador integrado -->
+                    <div class="relative hidden sm:block">
+                        <input type="text" id="searchInput" placeholder="Buscar zapatillas..." 
+                               class="bg-gray-800/80 text-white pl-10 pr-4 py-2 rounded-full border border-gray-700 focus:outline-none focus:border-brand-500 text-sm w-48 focus:w-64 transition-all duration-300">
+                        <i data-lucide="search" class="absolute left-3.5 top-2.5 w-4 h-4 text-gray-400"></i>
+                    </div>
+
+                    <!-- Botón de Favoritos -->
+                    <button onclick="toggleFavoritesModal(true)" class="relative p-2 text-gray-400 hover:text-white transition-colors">
+                        <i data-lucide="heart" class="w-6 h-6"></i>
+                        <span id="favoritesBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold hidden">0</span>
+                    </button>
+
+                    <!-- Botón de Carrito -->
+                    <button id="cartBtn" onclick="toggleCart(true)" class="relative p-2 text-gray-400 hover:text-white transition-colors bg-gray-800/50 rounded-xl border border-gray-700/50 hover:border-gray-600">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="shopping-cart" class="w-6 h-6 text-brand-500"></i>
+                            <span id="cartCount" class="bg-brand-500 text-black text-xs font-black px-2 py-0.5 rounded-full">0</span>
+                        </div>
+                    </button>
+
+                    <!-- Menú móvil hamburguesa -->
+                    <button id="mobileMenuBtn" class="md:hidden text-gray-400 hover:text-white p-2">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MENÚ MÓVIL DESPLEGABLE -->
+    <div id="mobileMenu" class="hidden fixed inset-x-0 top-20 z-30 bg-brand-900 border-b border-gray-800 p-6 flex flex-col gap-4 animate-fade-in md:hidden">
+        <div class="relative w-full mb-2">
+            <input type="text" id="mobileSearchInput" placeholder="Buscar zapatillas..." 
+                   class="bg-gray-800 text-white pl-10 pr-4 py-3 rounded-xl border border-gray-700 focus:outline-none focus:border-brand-500 text-sm w-full">
+            <i data-lucide="search" class="absolute left-3.5 top-3.5 w-5 h-5 text-gray-400"></i>
+        </div>
+        <button onclick="navigateTo('home'); toggleMobileMenu();" class="text-left py-2 border-b border-gray-800 text-gray-300">Inicio</button>
+        <button onclick="checkRegistrationAndNavigate('shop', 'all'); toggleMobileMenu();" class="text-left py-2 border-b border-gray-800 text-brand-500 font-bold">Catálogo Completo</button>
+        <button onclick="checkRegistrationAndNavigate('shop', 'running'); toggleMobileMenu();" class="text-left py-2 border-b border-gray-800 text-gray-300">Running</button>
+        <button onclick="checkRegistrationAndNavigate('shop', 'lifestyle'); toggleMobileMenu();" class="text-left py-2 border-b border-gray-800 text-gray-300">Lifestyle</button>
+        <button onclick="checkRegistrationAndNavigate('shop', 'basketball'); toggleMobileMenu();" class="text-left py-2 border-b border-gray-800 text-gray-300">Basketball</button>
+        <button onclick="navigateTo('admin'); toggleMobileMenu();" class="text-left py-2 text-brand-500 font-semibold">Inicios de Sesión</button>
+    </div>
+
+    <!-- PÁGINA 1: INICIO (HOME VIEW) -->
+    <div id="homePage" class="transition-opacity duration-300">
+        <!-- BANNER HERO PRINCIPAL -->
+        <header class="relative overflow-hidden py-24 md:py-36 bg-gradient-to-b from-brand-900 via-brand-900/40 to-black">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(20,184,166,0.1),transparent_60%)]"></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="flex flex-col items-center text-center space-y-8 max-w-3xl mx-auto">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-500/10 text-brand-500 border border-brand-500/20">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> COLECCIÓN EXCLUSIVA 2026
+                    </span>
+                    <h1 class="text-4xl sm:text-7xl font-black tracking-tight leading-none text-white uppercase">
+                        CAMBIA EL JUEGO <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-500 to-indigo-400">DOMINA TUS LÍMITES</span>
+                    </h1>
+                    <p class="text-gray-400 text-base sm:text-xl max-w-xl leading-relaxed">
+                        Descubre la última tecnología de amortiguación y retorno de energía diseñada para atletas urbanos y profesionales. Comodidad, durabilidad y estilo sin límites.
+                    </p>
+                    <div class="flex justify-center">
+                        <button onclick="checkRegistrationAndNavigate('shop', 'all')" class="px-12 py-5 rounded-xl bg-brand-500 hover:bg-brand-600 text-black font-extrabold text-base transition-all shadow-lg shadow-brand-500/20 hover:shadow-brand-500/45 text-center flex items-center justify-center gap-2">
+                            Explorar Catálogo <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <!-- Stats rápidos -->
+                    <div class="grid grid-cols-3 gap-6 pt-8 border-t border-gray-800/80 w-full max-w-md">
+                        <div>
+                            <span class="block text-2xl font-black text-white">15K+</span>
+                            <span class="text-xs text-gray-500">Clientes Felices</span>
+                        </div>
+                        <div>
+                            <span class="block text-2xl font-black text-white">50+</span>
+                            <span class="text-xs text-gray-500">Modelos Nuevos</span>
+                        </div>
+                        <div>
+                            <span class="block text-2xl font-black text-white">99.8%</span>
+                            <span class="text-xs text-gray-500">Garantía</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- SECCIÓN: CATÁLOGOS DE ESPECIALIDAD -->
+        <section class="py-16 bg-gray-950/20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <span class="text-brand-500 text-xs font-black tracking-widest uppercase">CATÁLOGOS EXCLUSIVOS</span>
+                    <h2 class="text-3xl md:text-5xl font-black text-white mt-3">EXPLORA POR CATEGORÍA</h2>
+                    <p class="text-gray-400 mt-4 text-sm sm:text-base">Selecciona un catálogo especializado diseñado para perfeccionar tu estilo de vida y entrenamiento.</p>
+                </div>
+
+                <!-- Grilla de Catálogos -->
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+                    <div onclick="checkRegistrationAndNavigate('shop', 'running')" class="group cursor-pointer bg-gray-900/40 border border-gray-800 hover:border-brand-500 rounded-3xl p-6 text-center transition-all duration-300 hover:-translate-y-2">
+                        <div class="w-20 h-20 bg-brand-500/10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                            <i data-lucide="activity" class="w-8 h-8 text-brand-500"></i>
+                        </div>
+                        <h4 class="font-extrabold text-white text-sm">Running</h4>
+                        <span class="text-[10px] text-gray-500 font-bold uppercase mt-1 block">Rendimiento</span>
+                    </div>
+
+                    <div onclick="checkRegistrationAndNavigate('shop', 'lifestyle')" class="group cursor-pointer bg-gray-900/40 border border-gray-800 hover:border-brand-500 rounded-3xl p-6 text-center transition-all duration-300 hover:-translate-y-2">
+                        <div class="w-20 h-20 bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                            <i data-lucide="compass" class="w-8 h-8 text-indigo-400"></i>
+                        </div>
+                        <h4 class="font-extrabold text-white text-sm">Lifestyle</h4>
+                        <span class="text-[10px] text-gray-500 font-bold uppercase mt-1 block">Moda Urbana</span>
+                    </div>
+
+                    <div onclick="checkRegistrationAndNavigate('shop', 'basketball')" class="group cursor-pointer bg-gray-900/40 border border-gray-800 hover:border-brand-500 rounded-3xl p-6 text-center transition-all duration-300 hover:-translate-y-2">
+                        <div class="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                            <i data-lucide="dribbble" class="w-8 h-8 text-red-400"></i>
+                        </div>
+                        <h4 class="font-extrabold text-white text-sm">Basketball</h4>
+                        <span class="text-[10px] text-gray-500 font-bold uppercase mt-1 block">Salto Alto</span>
+                    </div>
+
+                    <div onclick="checkRegistrationAndNavigate('shop', 'training')" class="group cursor-pointer bg-gray-900/40 border border-gray-800 hover:border-brand-500 rounded-3xl p-6 text-center transition-all duration-300 hover:-translate-y-2">
+                        <div class="w-20 h-20 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                            <i data-lucide="dumbbell" class="w-8 h-8 text-emerald-400"></i>
+                        </div>
+                        <h4 class="font-extrabold text-white text-sm">Training</h4>
+                        <span class="text-[10px] text-gray-500 font-bold uppercase mt-1 block">Fuerza</span>
+                    </div>
+
+                    <div onclick="checkRegistrationAndNavigate('shop', 'outdoor')" class="group cursor-pointer bg-gray-900/40 border border-gray-800 hover:border-brand-500 rounded-3xl p-6 text-center transition-all duration-300 hover:-translate-y-2">
+                        <div class="w-20 h-20 bg-yellow-500/10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                            <i data-lucide="mountain" class="w-8 h-8 text-yellow-400"></i>
+                        </div>
+                        <h4 class="font-extrabold text-white text-sm">Outdoor</h4>
+                        <span class="text-[10px] text-gray-500 font-bold uppercase mt-1 block">Montaña</span>
+                    </div>
+
+                    <div onclick="checkRegistrationAndNavigate('shop', 'retro')" class="group cursor-pointer bg-gray-900/40 border border-gray-800 hover:border-brand-500 rounded-3xl p-6 text-center transition-all duration-300 hover:-translate-y-2">
+                        <div class="w-20 h-20 bg-purple-500/10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                            <i data-lucide="history" class="w-8 h-8 text-purple-400"></i>
+                        </div>
+                        <h4 class="font-extrabold text-white text-sm">Retro</h4>
+                        <span class="text-[10px] text-gray-500 font-bold uppercase mt-1 block">Clásicos</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: ZAPATILLAS DESTACADAS DE LA SEMANA -->
+        <section class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-end mb-12">
+                <div>
+                    <span class="text-brand-500 text-xs font-black tracking-widest uppercase">LO MÁS EXCLUSIVO</span>
+                    <h3 class="text-2xl md:text-4xl font-black mt-2 text-white">DESTACADOS DE LA SEMANA</h3>
+                </div>
+                <button onclick="checkRegistrationAndNavigate('shop', 'all')" class="text-sm font-bold text-brand-500 hover:text-brand-600 transition-colors flex items-center gap-2">
+                    Ver todos los modelos <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Grilla Corta de Destacados -->
+            <div id="featuredGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Se cargan dinámicamente con JS -->
+            </div>
+        </section>
+    </div>
+
+
+    <!-- PÁGINA 2: CATÁLOGO COMPLETO (SHOP VIEW) -->
+    <div id="shopPage" class="hidden transition-opacity duration-300 py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-grow">
+        <!-- Encabezado de la Sección de Tienda -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
+            <div>
+                <span class="text-brand-500 text-xs font-black tracking-widest uppercase">CATÁLOGO EXCLUSIVO COMPLETO</span>
+                <h2 id="catalogHeaderTitle" class="text-3xl md:text-5xl font-black mt-2 text-white">CATÁLOGO COMPLETO</h2>
+            </div>
+
+            <!-- Filtros Rápidos de categoría -->
+            <div class="flex gap-2 overflow-x-auto w-full md:w-auto pb-2 no-scrollbar">
+                <button onclick="filterByShopCategory('all')" id="catBtn-all" class="shop-category-btn px-5 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all bg-brand-500 text-black shadow-lg shadow-brand-500/20">Todos</button>
+                <button onclick="filterByShopCategory('running')" id="catBtn-running" class="shop-category-btn px-5 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all bg-gray-800 text-gray-400 border border-gray-700 hover:text-white">Running</button>
+                <button onclick="filterByShopCategory('lifestyle')" id="catBtn-lifestyle" class="shop-category-btn px-5 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all bg-gray-800 text-gray-400 border border-gray-700 hover:text-white">Lifestyle</button>
+                <button onclick="filterByShopCategory('basketball')" id="catBtn-basketball" class="shop-category-btn px-5 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all bg-gray-800 text-gray-400 border border-gray-700 hover:text-white">Basketball</button>
+                <button onclick="filterByShopCategory('training')" id="catBtn-training" class="shop-category-btn px-5 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all bg-gray-800 text-gray-400 border border-gray-700 hover:text-white">Entrenamiento</button>
+                <button onclick="filterByShopCategory('outdoor')" id="catBtn-outdoor" class="shop-category-btn px-5 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all bg-gray-800 text-gray-400 border border-gray-700 hover:text-white">Outdoor</button>
+                <button onclick="filterByShopCategory('retro')" id="catBtn-retro" class="shop-category-btn px-5 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all bg-gray-800 text-gray-400 border border-gray-700 hover:text-white">Retro</button>
+            </div>
+        </div>
+
+        <!-- Opciones de ordenamiento y conteo -->
+        <div class="flex flex-col sm:flex-row justify-between items-center bg-gray-900/40 border border-gray-800/80 p-4 rounded-2xl mb-8 gap-4">
+            <div class="text-sm text-gray-400 font-semibold">
+                Mostrando <span id="productCount" class="text-white font-extrabold">0</span> zapatillas deportivas de alta gama
+            </div>
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+                <span class="text-xs text-gray-500 font-bold whitespace-nowrap">ORDENAR POR:</span>
+                <select id="sortSelect" onchange="sortProducts()" class="bg-gray-800 border border-gray-700 rounded-xl px-4 py-2 text-xs font-bold focus:outline-none focus:border-brand-500 text-white w-full sm:w-auto">
+                    <option value="default">Recomendados</option>
+                    <option value="price-asc">Precio: Menor a Mayor</option>
+                    <option value="price-desc">Precio: Mayor a Menor</option>
+                    <option value="popular">Más Populares</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- GRILLA COMPLETA DE PRODUCTOS (CATÁLOGO AMPLIADO) -->
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            <!-- Los productos se renderizan dinámicamente con JavaScript -->
+        </div>
+
+        <!-- Estado Vacío cuando no hay resultados de búsqueda -->
+        <div id="emptyState" class="hidden text-center py-20 bg-gray-900/20 border border-gray-800/80 rounded-3xl">
+            <i data-lucide="package-search" class="w-16 h-16 text-gray-600 mx-auto mb-4"></i>
+            <h3 class="text-xl font-bold text-white mb-2">No encontramos zapatillas que coincidan</h3>
+            <p class="text-gray-500 text-sm max-w-sm mx-auto">Intenta modificando tu búsqueda o seleccionando otra categoría en el filtro.</p>
+            <button onclick="resetSearch()" class="mt-6 px-6 py-3 rounded-xl bg-brand-500 text-black font-extrabold text-xs">Ver todos los productos</button>
+        </div>
+    </div>
+
+
+    <!-- PÁGINA 3: INICIOS DE SESIÓN / ADMIN DASHBOARD -->
+    <div id="adminPage" class="hidden transition-opacity duration-300 py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-grow">
+        <div class="mb-10">
+            <span class="text-brand-500 text-xs font-black tracking-widest uppercase">PANEL DE CONTROL</span>
+            <h2 class="text-3xl md:text-5xl font-black mt-2 text-white">REGISTROS & INICIOS DE SESIÓN</h2>
+            <p class="text-gray-400 mt-2 text-sm md:text-base">Monitorea los accesos de los clientes y las estadísticas de tráfico de tu tienda.</p>
+        </div>
+
+        <!-- Tarjetas de Métricas -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div class="bg-gray-900 border border-gray-800 p-6 rounded-2xl flex items-center justify-between">
+                <div>
+                    <span class="text-gray-500 text-xs font-bold uppercase tracking-wider block">Visitas / Personas Totales</span>
+                    <span id="statTotalAccess" class="text-3xl font-black text-white mt-1 block">1,254</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center">
+                    <i data-lucide="eye" class="w-6 h-6"></i>
+                </div>
+            </div>
+            <div class="bg-gray-900 border border-gray-800 p-6 rounded-2xl flex items-center justify-between">
+                <div>
+                    <span class="text-gray-500 text-xs font-bold uppercase tracking-wider block">Usuarios Registrados Hoy</span>
+                    <span id="statTodayRegistrations" class="text-3xl font-black text-emerald-400 mt-1 block">15</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                    <i data-lucide="user-check" class="w-6 h-6"></i>
+                </div>
+            </div>
+            <div class="bg-gray-900 border border-gray-800 p-6 rounded-2xl flex items-center justify-between">
+                <div>
+                    <span class="text-gray-500 text-xs font-bold uppercase tracking-wider block">Conversión de Exploradores</span>
+                    <span class="text-3xl font-black text-indigo-400 mt-1 block">94.2%</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+                    <i data-lucide="percent" class="w-6 h-6"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de Registros Recientes -->
+        <div class="bg-gray-900 border border-gray-800 rounded-3xl overflow-hidden shadow-2xl">
+            <div class="p-6 border-b border-gray-800 flex justify-between items-center bg-gray-950/40">
+                <h3 class="font-extrabold text-white text-base md:text-lg flex items-center gap-2">
+                    <i data-lucide="history" class="w-5 h-5 text-brand-500"></i> Historial de Personas que Entraron
+                </h3>
+                <span class="text-xs bg-brand-500/10 text-brand-500 px-3 py-1.5 rounded-xl font-bold">Datos en Tiempo Real</span>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-800 text-gray-500 text-xs uppercase font-black tracking-wider bg-gray-950/20">
+                            <th class="p-4 md:p-6">Nombre Completo</th>
+                            <th class="p-4 md:p-6">Correo Electrónico</th>
+                            <th class="p-4 md:p-6">Interés Principal</th>
+                            <th class="p-4 md:p-6 text-right">Fecha y Hora de Acceso</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminUsersTableBody" class="divide-y divide-gray-800/60 font-semibold text-gray-300">
+                        <!-- Generado dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL DE REGISTRO / EXPLORADORES (OBLIGATORIO PARA EXPLORAR) -->
+    <div id="registrationModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-gray-900 border border-gray-800 w-full max-w-md rounded-3xl p-8 relative shadow-2xl animate-fade-in text-center">
+            
+            <!-- Encabezado de Registro -->
+            <div class="w-16 h-16 bg-brand-500/10 text-brand-500 border border-brand-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-lucide="unlock" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-2xl font-black text-white mb-2 uppercase tracking-wide">Desbloquear Catálogo</h3>
+            <p class="text-gray-400 text-xs md:text-sm mb-6 leading-relaxed">
+                Para explorar todos nuestros catálogos de calzado premium, por favor ingresa tus datos rápidos de acceso.
+            </p>
+
+            <!-- Formulario de Acceso -->
+            <form id="registrationForm" onsubmit="handleRegistrationSubmit(event)" class="space-y-4 text-left">
+                <div>
+                    <label for="regName" class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Nombre Completo</label>
+                    <input type="text" id="regName" required placeholder="Ej. Juan Pérez" 
+                           class="w-full bg-gray-950 border border-gray-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 transition-colors">
+                </div>
+                <div>
+                    <label for="regEmail" class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Correo Electrónico</label>
+                    <input type="email" id="regEmail" required placeholder="juan@correo.com" 
+                           class="w-full bg-gray-950 border border-gray-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 transition-colors">
+                </div>
+                <div>
+                    <label for="regInterest" class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">¿Qué tipo de calzado buscas?</label>
+                    <select id="regInterest" class="w-full bg-gray-950 border border-gray-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 transition-colors">
+                        <option value="all">Ver todo el catálogo</option>
+                        <option value="running">Running / Correr</option>
+                        <option value="lifestyle">Lifestyle / Casual</option>
+                        <option value="basketball">Basketball / Baloncesto</option>
+                        <option value="training">Training / Entrenamiento</option>
+                        <option value="outdoor">Outdoor / Senderismo</option>
+                        <option value="retro">Retro / Vintage</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="w-full py-4 mt-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-black font-extrabold text-sm transition-all shadow-lg shadow-brand-500/20 flex items-center justify-center gap-2">
+                    Ingresar y Desbloquear <i data-lucide="check-circle" class="w-4.5 h-4.5"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- MODAL DE DETALLE DE PRODUCTO (RESTAURADO) -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-gray-900 border border-gray-800 w-full max-w-4xl rounded-3xl overflow-hidden relative shadow-2xl animate-fade-in">
+            <!-- Botón Cerrar -->
+            <button onclick="closeDetailModal()" class="absolute top-4 right-4 z-10 p-2 rounded-full bg-gray-800/80 text-gray-400 hover:text-white hover:bg-gray-700 transition-all">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+
+            <div class="grid grid-cols-1 md:grid-cols-2">
+                <!-- Zona de Imagen del Modal (Zapatilla Real Genérica - Sin funciones de cambio de color/hover) -->
+                <div class="p-8 flex items-center justify-center bg-gradient-to-br from-brand-900/50 to-black relative min-h-[320px]">
+                    <div id="detailBadge" class="absolute top-6 left-6 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full"></div>
+                    <div class="w-full h-64 flex justify-center items-center relative">
+                        <div class="absolute inset-0 bg-brand-500/10 rounded-full blur-2xl"></div>
+                        <img id="detailShoeImg" src="" alt="[Zapatilla Detalle]" 
+                             class="max-h-56 w-auto object-contain drop-shadow-[0_20px_20px_rgba(20,184,166,0.3)] transform rotate-[-10deg]"
+                             onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%220.9em%22 font-size=%2290%22>👟</text></svg>'">
+                    </div>
+                </div>
+
+                <!-- Detalles e Interactividad del Modal -->
+                <div class="p-8 flex flex-col justify-between border-t md:border-t-0 md:border-l border-gray-800">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span id="detailCategory" class="text-brand-500 text-xs font-black tracking-widest uppercase"></span>
+                            <!-- Estrellas de puntuación -->
+                            <div class="flex items-center gap-1 text-brand-accent">
+                                <i data-lucide="star" class="w-4 h-4 fill-brand-accent"></i>
+                                <span id="detailRating" class="text-xs font-bold text-white"></span>
+                            </div>
+                        </div>
+                        <h3 id="detailName" class="text-2xl font-black text-white mb-3"></h3>
+                        <p id="detailDesc" class="text-sm text-gray-400 mb-6 leading-relaxed"></p>
+
+                        <!-- Selector de Tallas -->
+                        <div class="mb-8">
+                            <div class="flex justify-between items-center mb-2.5">
+                                <span class="text-xs font-bold tracking-wider text-gray-400">SELECCIONAR TALLA (US)</span>
+                                <span class="text-xs text-brand-500 underline cursor-pointer">Guía de Tallas</span>
+                            </div>
+                            <div id="tallasGrid" class="grid grid-cols-4 gap-2">
+                                <!-- Tallas generadas dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-6 pt-6 border-t border-gray-800">
+                            <div>
+                                <span class="text-xs text-gray-500 font-bold block">PRECIO TOTAL</span>
+                                <span id="detailPrice" class="text-3xl font-black text-white"></span>
+                            </div>
+                            <span class="text-xs bg-emerald-500/10 text-emerald-400 px-3 py-1.5 rounded-xl font-bold border border-emerald-500/20">En Stock</span>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <button id="modalAddCartBtn" class="flex-grow py-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-black font-extrabold text-sm transition-all shadow-lg shadow-brand-500/15 flex items-center justify-center gap-2">
+                                <i data-lucide="shopping-cart" class="w-4 h-4"></i> Añadir al Carrito
+                            </button>
+                            <button id="modalFavoriteBtn" class="p-4 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white border border-gray-700 transition-all">
+                                <i data-lucide="heart" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- PANEL LATERAL DE CARRITO DE COMPRAS (RESTAURADO) -->
+    <div id="cartDrawer" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end">
+        <div class="bg-gray-900 border-l border-gray-800 w-full max-w-md h-full flex flex-col justify-between shadow-2xl animate-slide-left">
+            <!-- Encabezado Carrito -->
+            <div class="p-6 border-b border-gray-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shopping-bag" class="w-6 h-6 text-brand-500"></i>
+                    <h3 class="text-lg font-black text-white">Tu Carrito de Compra</h3>
+                </div>
+                <button onclick="toggleCart(false)" class="p-2 rounded-full hover:bg-gray-800 text-gray-400 hover:text-white transition-all">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Lista de Artículos -->
+            <div id="cartItemsContainer" class="p-6 overflow-y-auto flex-grow flex flex-col gap-6">
+                <!-- Se cargan dinámicamente -->
+            </div>
+
+            <!-- Resumen de Pago -->
+            <div class="p-6 border-t border-gray-800 bg-gray-950/50 space-y-4">
+                <div class="space-y-2.5 text-sm font-semibold text-gray-400">
+                    <div class="flex justify-between">
+                        <span>Subtotal</span>
+                        <span id="cartSubtotal" class="text-white font-extrabold">$0.00</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Envío</span>
+                        <span id="cartShipping" class="text-emerald-400 font-extrabold">Gratis</span>
+                    </div>
+                    <div class="flex justify-between text-base text-white pt-2.5 border-t border-gray-800">
+                        <span class="font-extrabold">Total Neto</span>
+                        <span id="cartTotal" class="text-2xl font-black text-brand-500">$0.00</span>
+                    </div>
+                </div>
+
+                <button onclick="startCheckout()" class="w-full py-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-black font-extrabold text-sm transition-all shadow-lg shadow-brand-500/20 flex items-center justify-center gap-2">
+                    Proceder al Pago <i data-lucide="credit-card" class="w-4 h-4"></i>
+                </button>
+                <button onclick="toggleCart(false)" class="w-full py-3 text-center text-xs font-bold text-gray-500 hover:text-white transition-colors">
+                    Continuar Comprando
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL DE CHECKOUT / COMPRA EXITOSA (RESTAURADO) -->
+    <div id="checkoutModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-gray-900 border border-gray-800 w-full max-w-md rounded-3xl p-8 text-center shadow-2xl animate-fade-in">
+            <div class="w-20 h-20 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-lucide="check-circle" class="w-10 h-10"></i>
+            </div>
+            <h3 class="text-2xl font-black text-white mb-2">¡Pedido Realizado con Éxito!</h3>
+            <p class="text-gray-400 text-sm mb-6">Hemos enviado los detalles del pedido y la factura digital al correo electrónico registrado.</p>
+
+            <div class="bg-gray-950/50 border border-gray-800 rounded-2xl p-4 mb-6 text-left space-y-2">
+                <div class="flex justify-between text-xs text-gray-500">
+                    <span>Nº DE PEDIDO:</span>
+                    <span class="text-white font-bold">#KK-749204</span>
+                </div>
+                <div class="flex justify-between text-xs text-gray-500">
+                    <span>MÉTODO DE ENVÍO:</span>
+                    <span class="text-white font-bold">Express a Domicilio</span>
+                </div>
+                <div class="flex justify-between text-xs text-gray-500">
+                    <span>TIEMPO ESTIMADO:</span>
+                    <span class="text-emerald-400 font-bold">1 - 2 Días Hábiles</span>
+                </div>
+            </div>
+
+            <button onclick="closeCheckoutModal()" class="w-full py-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-black font-extrabold text-sm transition-all">
+                Volver al Inicio
+            </button>
+        </div>
+    </div>
+
+
+    <!-- MODAL DE FAVORITOS (RESTAURADO) -->
+    <div id="favoritesModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-gray-900 border border-gray-800 w-full max-w-lg rounded-3xl p-6 shadow-2xl relative animate-fade-in">
+            <button onclick="toggleFavoritesModal(false)" class="absolute top-4 right-4 p-2 rounded-full hover:bg-gray-800 text-gray-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="text-xl font-black text-white mb-6 flex items-center gap-2">
+                <i data-lucide="heart" class="w-5 h-5 text-red-500 fill-red-500"></i> Mis Favoritos
+            </h3>
+
+            <div id="favoritesList" class="space-y-4 max-h-96 overflow-y-auto pr-2">
+                <!-- Generado por JavaScript -->
+            </div>
+
+            <div id="favoritesEmpty" class="text-center py-10 hidden">
+                <i data-lucide="heart-off" class="w-12 h-12 text-gray-600 mx-auto mb-3"></i>
+                <p class="text-sm text-gray-500">Aún no tienes zapatillas favoritas agregadas.</p>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- SECCIÓN DE TESTIMONIOS Y COMUNIDAD -->
+    <section class="py-16 bg-gray-950/40 border-t border-gray-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="text-brand-500 text-xs font-black tracking-widest uppercase">COMUNIDAD</span>
+                <h3 class="text-2xl md:text-3xl font-black mt-2 text-white">OPINIONES DE CORREDORES Y ATLETAS</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="p-6 bg-gray-900/30 border border-gray-800 rounded-2xl relative">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center font-bold text-brand-500">MD</div>
+                        <div>
+                            <h4 class="font-bold text-white text-sm">Mateo Díaz</h4>
+                            <span class="text-xs text-gray-500">Maratonista Semi-profesional</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 leading-relaxed italic">
+                        "Las Kicks Run han transformado mis sesiones de fondo de fin de semana. La amortiguación en el talón reduce muchísimo el impacto y el material transpirable es el mejor que he probado."
+                    </p>
+                    <div class="flex items-center gap-1 text-brand-accent mt-4">
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i>
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i>
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i>
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i>
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i>
+                    </div>
+                </div>
+
+                <div class="p-6 bg-gray-900/30 border border-gray-800 rounded-2xl relative">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center font-bold text-indigo-400">VM</div>
+                        <div>
+                            <h4 class="font-bold text-white text-sm">Valeria Mendoza</h4>
+                            <span class="text-xs text-gray-500">Entrenadora de Crossfit</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 leading-relaxed italic">
+                        "Compré las Training Max para mis clases de halterofilia y saltos de caja. Tienen un agarre en la suela brutal que da muchísima seguridad al levantar cargas pesadas."
+                    </p>
+                    <div class="flex items-center gap-1 text-brand-accent mt-4">
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i>
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i>
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i>
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i>
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i>
+                    </div>
+                </div>
+
+                <div class="p-6 bg-gray-900/30 border border-gray-800 rounded-2xl relative">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center font-bold text-brand-accent">CR</div>
+                        <div>
+                            <h4 class="font-bold text-white text-sm">Carlos Rojas</h4>
+                            <span class="text-xs text-gray-500">Coleccionista de Sneakers</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 leading-relaxed italic">
+                        "El diseño de las Street Star no tiene nada que envidiarle a las marcas más caras de diseñador. Me encanta que cuidan cada costura y los materiales duran intactos por meses."
+                    </p>
+                    <div class="flex items-center gap-1 text-brand-accent mt-4">
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i>
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i>
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i>
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i>
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER / PIE DE PÁGINA -->
+    <footer class="bg-black border-t border-gray-800/80 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <!-- Info de Marca (Logo totalmente removido, solo texto tipográfico plano) -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl font-bold tracking-wider text-white uppercase">KICKS</span>
+                    </div>
+                    <p class="text-xs text-gray-500 leading-relaxed">
+                        Líderes en calzado deportivo de alto rendimiento y sneakers exclusivos de colección urbana. Envío rápido y seguro a todo el país.
+                    </p>
+                    <!-- Redes Sociales -->
+                    <div class="flex gap-4 pt-2">
+                        <a href="#" class="p-2 bg-gray-900 hover:bg-gray-800 text-gray-400 hover:text-white rounded-lg transition-colors"><i data-lucide="instagram" class="w-4 h-4"></i></a>
+                        <a href="#" class="p-2 bg-gray-900 hover:bg-gray-800 text-gray-400 hover:text-white rounded-lg transition-colors"><i data-lucide="facebook" class="w-4 h-4"></i></a>
+                        <a href="#" class="p-2 bg-gray-900 hover:bg-gray-800 text-gray-400 hover:text-white rounded-lg transition-colors"><i data-lucide="twitter" class="w-4 h-4"></i></a>
+                    </div>
+                </div>
+
+                <!-- Enlaces de Interés -->
+                <div>
+                    <h4 class="text-sm font-bold text-white mb-4 tracking-widest uppercase">Enlaces Rápidos</h4>
+                    <ul class="space-y-2.5 text-xs text-gray-400 font-semibold">
+                        <li><a href="#catalogo" onclick="checkRegistrationAndNavigate('shop', 'all')" class="hover:text-brand-500 transition-colors cursor-pointer">Ver Catálogo Completo</a></li>
+                        <li><a href="#" onclick="checkRegistrationAndNavigate('shop', 'running')" class="hover:text-brand-500 transition-colors cursor-pointer">Running</a></li>
+                        <li><a href="#" onclick="checkRegistrationAndNavigate('shop', 'lifestyle')" class="hover:text-brand-500 transition-colors cursor-pointer">Lifestyle</a></li>
+                        <li><a href="#" onclick="checkRegistrationAndNavigate('shop', 'basketball')" class="hover:text-brand-500 transition-colors cursor-pointer">Basketball</a></li>
+                    </ul>
+                </div>
+
+                <!-- Ayuda y Soporte -->
+                <div>
+                    <h4 class="text-sm font-bold text-white mb-4 tracking-widest uppercase">Soporte y Ayuda</h4>
+                    <ul class="space-y-2.5 text-xs text-gray-400 font-semibold">
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Seguimiento de Envío</a></li>
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Cambios y Devoluciones</a></li>
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Preguntas Frecuentes</a></li>
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Contacto Directo</a></li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter -->
+                <div>
+                    <h4 class="text-sm font-bold text-white mb-4 tracking-widest uppercase">Boletín Informativo</h4>
+                    <p class="text-xs text-gray-500 mb-4 leading-relaxed">Suscríbete para recibir lanzamientos de zapatillas de edición limitada y códigos de descuento exclusivos.</p>
+                    <div class="flex gap-2">
+                        <input type="email" placeholder="Tu correo electrónico" class="bg-gray-900 border border-gray-800 rounded-xl px-4 py-2 text-xs focus:outline-none focus:border-brand-500 text-white flex-grow">
+                        <button class="px-4 py-2 rounded-xl bg-brand-500 text-black font-extrabold text-xs hover:bg-brand-600 transition-colors">Unirme</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-900 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-500 font-semibold">
+                <span>&copy; 2026 KICKS Store. Todos los derechos reservados.</span>
+                <div class="flex gap-6">
+                    <a href="#" class="hover:text-white transition-colors">Términos y Condiciones</a>
+                    <a href="#" class="hover:text-white transition-colors">Políticas de Privacidad</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- LÓGICA DE JAVASCRIPT DE LA TIENDA -->
+    <script>
+        // BASE DE DATOS MOCK DE PRODUCTOS EXCLUSIVOS CON IMÁGENES REALES TOTALMENTE GENÉRICAS (SIN MARCAS COMERCIALES DE TERCEROS)
+        const products = [
+            {
+                id: 1,
+                name: "KICKS Ultra-Run Pro v2",
+                category: "running",
+                price: 139900,
+                rating: 4.9,
+                badge: "Más Vendido",
+                badgeClass: "bg-brand-500 text-black",
+                desc: "Zapatillas avanzadas de running diseñadas con espuma dinámica que brinda un retorno de energía superior en cada zancada. El material superior es tejido de ingeniería de punto transpirable para una frescura ininterrumpida.",
+                tallas: [7, 8, 8.5, 9, 10, 11],
+                color: "#14b8a6",
+                image: "https://images.unsplash.com/photo-1539185441755-769473a23570?w=800&auto=format&fit=crop&q=80",
+                featured: true
+            },
+            {
+                id: 2,
+                name: "Street Star Classic 26",
+                category: "lifestyle",
+                price: 99900,
+                rating: 4.7,
+                badge: "Estilo Urbano",
+                badgeClass: "bg-indigo-500/20 text-indigo-400 border border-indigo-500/30",
+                desc: "Un clásico renovado para el asfalto. Ofrece una silueta minimalista que combina perfectamente con cualquier atuendo casual o formal contemporáneo. Suela acolchada para comodidad diaria sin comprometer el estilo.",
+                tallas: [6, 7, 8, 9, 10],
+                color: "#f97316",
+                image: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=600&auto=format&fit=crop&q=80",
+                featured: true
+            },
+            {
+                id: 3,
+                name: "Apex Court Basketball",
+                category: "basketball",
+                price: 159900,
+                rating: 4.8,
+                badge: "Alto Impacto",
+                badgeClass: "bg-red-500/20 text-red-400 border border-red-500/30",
+                desc: "Máxima tracción y soporte de tobillo para los recortes rápidos en la cancha. Equipadas con un collar anatómico de alta densidad y placa estabilizadora para proteger tus movimientos más explosivos.",
+                tallas: [8, 9, 10, 10.5, 11, 12],
+                color: "#6366f1",
+                image: "https://images.unsplash.com/photo-1514989940723-e8e51635b782?w=600&auto=format&fit=crop&q=80",
+                featured: true
+            },
+            {
+                id: 4,
+                name: "Training Max Flex 3.0",
+                category: "training",
+                price: 119900,
+                rating: 4.6,
+                badge: "Multiuso",
+                badgeClass: "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30",
+                desc: "Zapatillas versátiles óptimas para CrossFit, rutinas de fuerza y saltos pliométricos. Diseñadas con una suela de gama plana que entrega una estabilidad exceptional durante levantamientos exigentes.",
+                tallas: [7, 8, 9, 10, 11],
+                color: "#ef4444",
+                image: "https://images.unsplash.com/photo-1618677831708-0e7fda3148b4?w=600&auto=format&fit=crop&q=80",
+                featured: true
+            },
+            {
+                id: 5,
+                name: "KICKS Nitro Running Pro",
+                category: "running",
+                price: 149900,
+                rating: 4.9,
+                badge: "Nuevo Lanzamiento",
+                badgeClass: "bg-brand-accent text-black",
+                desc: "Inyectadas con gas nitrógeno en la entresuela para ofrecer la sensación de correr sobre nubes. Una experiencia de amortiguación ultraliviana para corredores que buscan batir sus récords personales de distancia.",
+                tallas: [7.5, 8.5, 9, 10, 11],
+                color: "#14b8a6",
+                image: "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=600&auto=format&fit=crop&q=80",
+                featured: false
+            },
+            {
+                id: 6,
+                name: "Minimal Aero Summer",
+                category: "lifestyle",
+                price: 89900,
+                rating: 4.5,
+                badge: "Ligero",
+                badgeClass: "bg-yellow-500/20 text-yellow-400 border border-yellow-500/30",
+                desc: "Especialmente transpirables y sumamente ligeras para el verano. Un calzado versátil de peso pluma que puedes empacar fácilmente gracias a su estructura elástica y flexible.",
+                tallas: [7, 8, 9, 10],
+                color: "#f97316",
+                image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&auto=format&fit=crop&q=80",
+                featured: false
+            },
+            {
+                id: 7,
+                name: "Mountain Grip Trail",
+                category: "outdoor",
+                price: 169900,
+                rating: 4.8,
+                badge: "Terreno Difícil",
+                badgeClass: "bg-yellow-500/20 text-yellow-400 border border-yellow-500/30",
+                desc: "Diseñadas para los senderos más complejos y rocosos. Suela con tacos multidireccionales para un agarre inigualable bajo condiciones húmedas o resbaladizas.",
+                tallas: [8, 9, 10, 11],
+                color: "#eab308",
+                image: "https://images.unsplash.com/photo-1539185441755-769473a23570?w=600&auto=format&fit=crop&q=80",
+                featured: false
+            },
+            {
+                id: 8,
+                name: "Vintage Suede 90s",
+                category: "retro",
+                price: 129900,
+                rating: 4.6,
+                badge: "Clásico Retro",
+                badgeClass: "bg-purple-500/20 text-purple-400 border border-purple-500/30",
+                desc: "Revive la era dorada de las zapatillas urbanas de cuero gamuzado. Ajuste premium y diseño retro que nunca pasa de moda.",
+                tallas: [7, 8, 9, 10],
+                color: "#a855f7",
+                image: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=600&auto=format&fit=crop&q=80",
+                featured: false
+            },
+            {
+                id: 9,
+                name: "CrossFit Speed Trainer",
+                category: "training",
+                price: 115000,
+                rating: 4.7,
+                badge: "Agilidad",
+                badgeClass: "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30",
+                desc: "Calzado de perfil bajo y gran respuesta, óptimo para cambios veloces de dirección, entrenamiento de intervalos y acondicionamiento general.",
+                tallas: [7, 8, 8.5, 9, 10],
+                color: "#10b981",
+                image: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=600&auto=format&fit=crop&q=80",
+                featured: false
+            },
+            {
+                id: 10,
+                name: "Bball Dunk Court",
+                category: "basketball",
+                price: 145000,
+                rating: 4.5,
+                badge: "Suela de Goma",
+                badgeClass: "bg-red-500/20 text-red-400 border border-red-500/30",
+                desc: "Zapatillas clásicas de duela con soporte lateral reforzado y amortiguación interna para saltos seguros.",
+                tallas: [8, 9, 10, 11, 12],
+                color: "#f43f5e",
+                image: "https://images.unsplash.com/photo-1552346154-21d32810aba3?w=600&auto=format&fit=crop&q=80",
+                featured: false
+            },
+            {
+                id: 11,
+                name: "All-Day Comfort Walker",
+                category: "lifestyle",
+                price: 85000,
+                rating: 4.4,
+                badge: "Comodidad Diaria",
+                badgeClass: "bg-blue-500/20 text-blue-400 border border-blue-500/30",
+                desc: "Suave tejido respirable que abraza el pie como un guante. Perfectas para largas jornadas a pie.",
+                tallas: [6, 7, 8, 9, 10],
+                color: "#3b82f6",
+                image: "https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=600&auto=format&fit=crop&q=80",
+                featured: false
+            },
+            {
+                id: 12,
+                name: "Vulkan Skate Vulcanized",
+                category: "lifestyle",
+                price: 95000,
+                rating: 4.7,
+                badge: "Grip de Tabla",
+                badgeClass: "bg-amber-500/20 text-amber-400 border border-amber-500/30",
+                desc: "Zapatillas de skate vulcanizadas diseñadas para máxima resistencia a la abrasión con una plantilla acolchada de alto impacto.",
+                tallas: [7, 8, 9, 10],
+                color: "#f59e0b",
+                image: "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=600&auto=format&fit=crop&q=80",
+                featured: false
+            }
+        ];
+
+        // HISTORIAL DE ACCESOS / INICIOS DE SESIÓN (PRE-CARGADO PARA HACERLO DINÁMICO)
+        let loginSessions = [
+            { name: "Andrés Delgado", email: "andres.d@gmail.com", interest: "Running", date: "19/05/2026, 02:30 p.m." },
+            { name: "Sofía Rincón", email: "sofia.r@outlook.com", interest: "Lifestyle", date: "19/05/2026, 04:15 p.m." },
+            { name: "Diego Torres", email: "dtorres92@gmail.com", interest: "Basketball", date: "19/05/2026, 05:40 p.m." },
+            { name: "Camila Ortiz", email: "camilao@mail.com", interest: "Outdoor", date: "19/05/2026, 07:12 p.m." }
+        ];
+
+        // VARIABLES DE ESTADO LOCAL
+        let cart = [];
+        let favorites = [];
+        let currentView = "home"; // "home", "shop" o "admin"
+        let currentShopCategory = "all";
+        let searchQuery = "";
+        let selectedModalTalla = null;
+        let selectedModalShoe = null;
+
+        // Estado de Registro de Usuario Local
+        let isRegistered = false;
+        let pendingView = null;
+        let pendingCategory = 'all';
+
+        // INICIALIZACIÓN
+        window.addEventListener("DOMContentLoaded", () => {
+            renderHomePageFeatured();
+            renderProducts();
+            renderAdminPanel();
+            initLucide();
+            setupSearch();
+            setupMobileMenu();
+        });
+
+        function initLucide() {
+            lucide.createIcons();
+        }
+
+        // SISTEMA DE NAVEGACIÓN "MULTI-PÁGINA" (FADE EFFECT)
+        function navigateTo(view, category = 'all') {
+            const homePage = document.getElementById("homePage");
+            const shopPage = document.getElementById("shopPage");
+            const adminPage = document.getElementById("adminPage");
+
+            // Animación de salida (fade-out)
+            homePage.style.opacity = 0;
+            shopPage.style.opacity = 0;
+            adminPage.style.opacity = 0;
+
+            setTimeout(() => {
+                // Ocultar todas las páginas primero
+                homePage.classList.add("hidden");
+                shopPage.classList.add("hidden");
+                adminPage.classList.add("hidden");
+
+                if (view === "home") {
+                    homePage.classList.remove("hidden");
+                    currentView = "home";
+                    homePage.style.opacity = 1;
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else if (view === "shop") {
+                    shopPage.classList.remove("hidden");
+                    currentView = "shop";
+                    shopPage.style.opacity = 1;
+
+                    // Ajustar el header del catálogo
+                    const titleHeader = document.getElementById("catalogHeaderTitle");
+                    if (category === 'all') {
+                        titleHeader.innerText = "CATÁLOGO COMPLETO";
+                    } else {
+                        titleHeader.innerText = `CATÁLOGO: ${category.toUpperCase()}`;
+                    }
+
+                    filterByShopCategory(category);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else if (view === "admin") {
+                    adminPage.classList.remove("hidden");
+                    currentView = "admin";
+                    adminPage.style.opacity = 1;
+                    renderAdminPanel();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }, 150);
+        }
+
+        // CONTROL DE REGISTRO PREVIO AL CATÁLOGO
+        function checkRegistrationAndNavigate(view, category = 'all') {
+            if (!isRegistered) {
+                // Guardar la acción pendiente
+                pendingView = view;
+                pendingCategory = category;
+
+                // Pre-seleccionar el interés en el formulario
+                const selectElement = document.getElementById("regInterest");
+                if (category !== 'all') {
+                    selectElement.value = category;
+                } else {
+                    selectElement.value = "all";
+                }
+
+                // Mostrar Modal de Registro
+                document.getElementById("registrationModal").classList.remove("hidden");
+            } else {
+                navigateTo(view, category);
+            }
+        }
+
+        // GUARDADO DE REGISTRO EN EL PANEL "INICIOS DE SESIÓN"
+        function handleRegistrationSubmit(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById("regName").value.trim();
+            const email = document.getElementById("regEmail").value.trim();
+            const interestVal = document.getElementById("regInterest").value;
+
+            if (!name || !email) return;
+
+            // Obtener fecha y hora actual formateada
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('es-CO') + ", " + now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+
+            // Formatear interés legible
+            let interestName = "Todos";
+            if (interestVal !== "all") {
+                const interestOpt = document.querySelector(`#regInterest option[value="${interestVal}"]`);
+                interestName = interestOpt ? interestOpt.text.split(" / ")[0] : interestVal;
+            }
+
+            // Registrar nueva sesión
+            loginSessions.unshift({
+                name: name,
+                email: email,
+                interest: interestName,
+                date: dateStr
+            });
+
+            // Cambiar estado a registrado
+            isRegistered = true;
+
+            // Cerrar Modal
+            document.getElementById("registrationModal").classList.add("hidden");
+
+            // Ejecutar la navegación que quedó pendiente
+            navigateTo(pendingView || 'shop', pendingCategory || 'all');
+        }
+
+        // RENDER DE PRODUCTOS DESTACADOS EN LA PÁGINA DE INICIO
+        function renderHomePageFeatured() {
+            const grid = document.getElementById("featuredGrid");
+            const featuredList = products.filter(p => p.featured);
+
+            grid.innerHTML = featuredList.map(product => {
+                const isFavorite = favorites.includes(product.id);
+                return `
+                    <div class="group bg-gray-900 border border-gray-800 hover:border-brand-500/50 rounded-2xl overflow-hidden transition-all duration-300 flex flex-col justify-between hover:shadow-xl hover:shadow-brand-500/5">
+                        <div class="relative p-6 bg-gradient-to-br from-brand-900/20 to-black overflow-hidden flex justify-center items-center h-52 cursor-pointer" onclick="viewProductDetail(${product.id})">
+                            <span class="absolute top-4 left-4 text-[10px] font-black tracking-widest uppercase px-3 py-1 rounded-full ${product.badgeClass} z-10">
+                                ${product.badge}
+                            </span>
+                            
+                            <button onclick="event.stopPropagation(); toggleFavorite(${product.id})" class="absolute top-4 right-4 p-2 rounded-xl bg-gray-900/80 hover:bg-gray-800 text-gray-400 hover:text-white transition-all border border-gray-800 z-10">
+                                <i data-lucide="heart" class="w-4.5 h-4.5 ${isFavorite ? 'text-red-500 fill-red-500' : ''}"></i>
+                            </button>
+
+                            <div class="w-full h-40 flex items-center justify-center relative">
+                                <div class="absolute w-28 h-28 rounded-full bg-[${product.color}] opacity-10 blur-xl"></div>
+                                <img src="${product.image}" 
+                                     alt="${product.name}" 
+                                     class="max-h-32 w-auto object-contain transform group-hover:scale-110 group-hover:rotate-2 duration-500 ease-out drop-shadow-[0_15px_15px_rgba(20,184,166,0.2)]"
+                                     onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%220.9em%22 font-size=%2290%22>👟</text></svg>'">
+                            </div>
+                        </div>
+
+                        <div class="p-6 border-t border-gray-800/80">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs text-brand-500 font-bold uppercase tracking-widest">${product.category}</span>
+                                <div class="flex items-center gap-1 text-brand-accent text-xs font-black">
+                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i> ${product.rating}
+                                </div>
+                            </div>
+                            <h3 class="font-bold text-white text-sm hover:text-brand-500 cursor-pointer transition-colors" onclick="viewProductDetail(${product.id})">${product.name}</h3>
+                            
+                            <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-800/60">
+                                <div>
+                                    <span class="text-base font-black text-white">$${formatPrice(product.price)}</span>
+                                </div>
+                                <button onclick="quickAddCart(${product.id})" class="p-2.5 bg-brand-500 text-black font-extrabold hover:bg-brand-600 rounded-lg transition-all">
+                                    <i data-lucide="plus" class="w-4.5 h-4.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            initLucide();
+        }
+
+        // CONTROL DE BÚSQUEDA
+        function setupSearch() {
+            const searchInput = document.getElementById("searchInput");
+            const mobileSearchInput = document.getElementById("mobileSearchInput");
+
+            const performSearch = (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                if (currentView !== "shop") {
+                    navigateTo("shop", "all");
+                }
+                renderProducts();
+            };
+
+            searchInput.addEventListener("input", performSearch);
+            mobileSearchInput.addEventListener("input", performSearch);
+        }
+
+        function resetSearch() {
+            document.getElementById("searchInput").value = "";
+            document.getElementById("mobileSearchInput").value = "";
+            searchQuery = "";
+            currentShopCategory = "all";
+            renderProducts();
+        }
+
+        // FILTRO DE CATEGORÍAS (DENTRO DEL CATÁLOGO)
+        function filterByShopCategory(category) {
+            currentShopCategory = category;
+            
+            // Actualizar botones de categoría visualmente
+            document.querySelectorAll(".shop-category-btn").forEach(btn => {
+                btn.className = "shop-category-btn px-5 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all bg-gray-800 text-gray-400 border border-gray-700 hover:text-white";
+            });
+
+            const activeBtn = document.getElementById(`catBtn-${category}`);
+            if (activeBtn) {
+                activeBtn.className = "shop-category-btn px-5 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all bg-brand-500 text-black shadow-lg shadow-brand-500/20";
+            }
+
+            renderProducts();
+        }
+
+        // MENÚ MÓVIL
+        function setupMobileMenu() {
+            const btn = document.getElementById("mobileMenuBtn");
+            btn.addEventListener("click", toggleMobileMenu);
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById("mobileMenu");
+            menu.toggleAttribute("hidden"); 
+            menu.classList.toggle("hidden");
+        }
+
+        // ORDENAMIENTO EN EL CATÁLOGO
+        function sortProducts() {
+            renderProducts();
+        }
+
+        // RENDERIZADOR DEL CATÁLOGO DE PRODUCTOS (SHOP VIEW)
+        function renderProducts() {
+            const grid = document.getElementById("productsGrid");
+            const emptyState = document.getElementById("emptyState");
+            
+            // Filtrar productos
+            let filtered = products.filter(p => {
+                const matchesCategory = currentShopCategory === "all" || p.category === currentShopCategory;
+                const matchesSearch = p.name.toLowerCase().includes(searchQuery) || p.desc.toLowerCase().includes(searchQuery);
+                return matchesCategory && matchesSearch;
+            });
+
+            // Ordenamiento
+            const sortBy = document.getElementById("sortSelect").value;
+            if (sortBy === "price-asc") {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (sortBy === "price-desc") {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if (sortBy === "popular") {
+                filtered.sort((a, b) => b.rating - a.rating);
+            }
+
+            // Actualizar conteos
+            document.getElementById("productCount").innerText = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.classList.add("hidden");
+                emptyState.classList.remove("hidden");
+                return;
+            }
+
+            grid.classList.remove("hidden");
+            emptyState.classList.add("hidden");
+
+            grid.innerHTML = filtered.map(product => {
+                const isFavorite = favorites.includes(product.id);
+                return `
+                    <div class="group bg-gray-900 border border-gray-800 hover:border-brand-500/50 rounded-2xl overflow-hidden transition-all duration-300 flex flex-col justify-between hover:shadow-2xl hover:shadow-brand-500/5">
+                        <div class="relative p-6 bg-gradient-to-br from-brand-900/20 to-black overflow-hidden flex justify-center items-center h-56 cursor-pointer" onclick="viewProductDetail(${product.id})">
+                            <span class="absolute top-4 left-4 text-[10px] font-black tracking-widest uppercase px-3 py-1 rounded-full ${product.badgeClass} z-10">
+                                ${product.badge}
+                            </span>
+                            
+                            <button onclick="event.stopPropagation(); toggleFavorite(${product.id})" class="absolute top-4 right-4 p-2 rounded-xl bg-gray-900/80 hover:bg-gray-800 text-gray-400 hover:text-white transition-all border border-gray-800 z-10">
+                                <i data-lucide="heart" class="w-4.5 h-4.5 ${isFavorite ? 'text-red-500 fill-red-500' : ''}"></i>
+                            </button>
+
+                            <div class="w-full h-44 flex items-center justify-center relative">
+                                <div class="absolute w-32 h-32 rounded-full bg-[${product.color}] opacity-10 blur-xl"></div>
+                                <img src="${product.image}" 
+                                     alt="${product.name}" 
+                                     class="max-h-36 w-auto object-contain transform group-hover:scale-110 group-hover:rotate-2 duration-500 ease-out drop-shadow-[0_15px_15px_rgba(20,184,166,0.2)]"
+                                     onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%220.9em%22 font-size=%2290%22>👟</text></svg>'">
+                            </div>
+                        </div>
+
+                        <div class="p-6 border-t border-gray-800/80">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs text-brand-500 font-bold uppercase tracking-widest">${product.category}</span>
+                                <div class="flex items-center gap-1 text-brand-accent text-xs font-black">
+                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-brand-accent"></i> ${product.rating}
+                                </div>
+                            </div>
+                            <h3 class="font-bold text-white text-base hover:text-brand-500 cursor-pointer transition-colors" onclick="viewProductDetail(${product.id})">${product.name}</h3>
+                            <p class="text-xs text-gray-400 mt-2 line-clamp-2 leading-relaxed">${product.desc}</p>
+                            
+                            <div class="flex items-center justify-between mt-6 pt-4 border-t border-gray-800/60">
+                                <div>
+                                    <span class="block text-xs text-gray-500">Precio</span>
+                                    <span class="text-lg font-black text-white">$${formatPrice(product.price)}</span>
+                                </div>
+                                <button onclick="quickAddCart(${product.id})" class="p-3 bg-brand-500 text-black font-extrabold hover:bg-brand-600 rounded-xl transition-all shadow-lg shadow-brand-500/10">
+                                    <i data-lucide="plus" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            initLucide();
+        }
+
+        // RENDERIZAR PANEL DE CONTROL / ADMINISTRACIÓN
+        function renderAdminPanel() {
+            const listContainer = document.getElementById("adminUsersTableBody");
+            const statTotalText = document.getElementById("statTotalAccess");
+            const statTodayText = document.getElementById("statTodayRegistrations");
+
+            // Actualizar Métricas
+            const baseVisits = 1250; 
+            statTotalText.innerText = (baseVisits + loginSessions.length).toLocaleString();
+            
+            // Registros de hoy
+            statTodayText.innerText = loginSessions.length;
+
+            // Rellenar tabla
+            listContainer.innerHTML = loginSessions.map(session => `
+                <tr class="hover:bg-gray-800/20 transition-all border-b border-gray-800/60">
+                    <td class="p-4 md:p-6 font-extrabold text-white">${session.name}</td>
+                    <td class="p-4 md:p-6 text-gray-400">${session.email}</td>
+                    <td class="p-4 md:p-6">
+                        <span class="px-2.5 py-1 bg-brand-500/10 text-brand-500 border border-brand-500/20 text-xs rounded-lg uppercase">
+                            ${session.interest}
+                        </span>
+                    </td>
+                    <td class="p-4 md:p-6 text-right text-gray-400 text-xs font-mono">${session.date}</td>
+                </tr>
+            `).join("");
+
+            initLucide();
+        }
+
+        // DETALLE DE PRODUCTO EN VENTANA MODAL
+        function viewProductDetail(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            selectedModalShoe = product;
+            selectedModalTalla = product.tallas[0];
+
+            const detailModal = document.getElementById("detailModal");
+            const detailName = document.getElementById("detailName");
+            const detailDesc = document.getElementById("detailDesc");
+            const detailPrice = document.getElementById("detailPrice");
+            const detailCategory = document.getElementById("detailCategory");
+            const detailRating = document.getElementById("detailRating");
+            const detailBadge = document.getElementById("detailBadge");
+            const detailShoeImg = document.getElementById("detailShoeImg");
+
+            detailName.innerText = product.name;
+            detailDesc.innerText = product.desc;
+            detailPrice.innerText = `$${formatPrice(product.price)}`;
+            detailCategory.innerText = product.category;
+            detailRating.innerText = product.rating;
+            
+            detailShoeImg.src = product.image;
+            
+            detailBadge.innerText = product.badge;
+            detailBadge.className = `absolute top-6 left-6 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full ${product.badgeClass}`;
+
+            const tallasGrid = document.getElementById("tallasGrid");
+            tallasGrid.innerHTML = product.tallas.map(talla => `
+                <button onclick="selectModalTalla(${talla})" id="tallaBtn-${talla}" class="talla-btn border py-2.5 rounded-xl text-xs font-extrabold transition-all hover:border-brand-500 hover:text-white ${talla === selectedModalTalla ? 'bg-brand-500 text-black border-brand-500 hover:text-black' : 'border-gray-800 bg-gray-950 text-gray-400'}">
+                    ${talla} US
+                </button>
+            `).join("");
+
+            const modalAddCartBtn = document.getElementById("modalAddCartBtn");
+            modalAddCartBtn.onclick = () => {
+                addToCart(product.id, selectedModalTalla);
+                closeDetailModal();
+            };
+
+            const modalFavoriteBtn = document.getElementById("modalFavoriteBtn");
+            const isFavorite = favorites.includes(product.id);
+            modalFavoriteBtn.innerHTML = `<i data-lucide="heart" class="w-5 h-5 ${isFavorite ? 'text-red-500 fill-red-500' : ''}"></i>`;
+            modalFavoriteBtn.onclick = () => {
+                toggleFavorite(product.id);
+                const updatedFavorite = favorites.includes(product.id);
+                modalFavoriteBtn.innerHTML = `<i data-lucide="heart" class="w-5 h-5 ${updatedFavorite ? 'text-red-500 fill-red-500' : ''}"></i>`;
+                initLucide();
+            };
+
+            detailModal.classList.remove("hidden");
+            initLucide();
+        }
+
+        function closeDetailModal() {
+            document.getElementById("detailModal").classList.add("hidden");
+        }
+
+        function selectModalTalla(talla) {
+            selectedModalTalla = talla;
+            document.querySelectorAll(".talla-btn").forEach(btn => {
+                btn.className = "talla-btn border border-gray-800 bg-gray-950 text-gray-400 py-2.5 rounded-xl text-xs font-extrabold transition-all hover:border-brand-500 hover:text-white";
+            });
+            const activeBtn = document.getElementById(`tallaBtn-${talla}`);
+            if (activeBtn) {
+                activeBtn.className = "talla-btn border bg-brand-500 text-black border-brand-500 py-2.5 rounded-xl text-xs font-extrabold transition-all hover:text-black";
+            }
+        }
+
+        // CONTROL DE FAVORITOS
+        function toggleFavorite(productId) {
+            const index = favorites.indexOf(productId);
+            if (index > -1) {
+                favorites.splice(index, 1);
+            } else {
+                favorites.push(productId);
+            }
+            updateFavoritesUI();
+            renderProducts();
+            renderHomePageFeatured();
+        }
+
+        function updateFavoritesUI() {
+            const badge = document.getElementById("favoritesBadge");
+            const count = favorites.length;
+            
+            if (count > 0) {
+                badge.innerText = count;
+                badge.classList.remove("hidden");
+            } else {
+                badge.classList.add("hidden");
+            }
+
+            const list = document.getElementById("favoritesList");
+            const empty = document.getElementById("favoritesEmpty");
+
+            if (count === 0) {
+                list.innerHTML = "";
+                empty.classList.remove("hidden");
+                return;
+            }
+
+            empty.classList.add("hidden");
+            list.innerHTML = favorites.map(favId => {
+                const p = products.find(prod => prod.id === favId);
+                return `
+                    <div class="flex items-center justify-between bg-gray-950 border border-gray-800 p-4 rounded-2xl animate-fade-in">
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 bg-gray-900 rounded-xl flex items-center justify-center p-1 border border-gray-800">
+                                <img src="${p.image}" alt="${p.name}" class="w-full h-full object-contain">
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-sm">${p.name}</h4>
+                                <span class="text-xs text-gray-500 block">$${formatPrice(p.price)}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="viewProductDetail(${p.id}); toggleFavoritesModal(false);" class="p-2.5 bg-brand-500/10 hover:bg-brand-500 text-brand-500 hover:text-black rounded-xl transition-all border border-brand-500/20">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="toggleFavorite(${p.id})" class="p-2.5 bg-gray-900 hover:bg-red-500/20 text-gray-400 hover:text-red-500 border border-gray-800 rounded-xl transition-all">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            initLucide();
+        }
+
+        function toggleFavoritesModal(show) {
+            const modal = document.getElementById("favoritesModal");
+            if (show) {
+                modal.classList.remove("hidden");
+                updateFavoritesUI();
+            } else {
+                modal.classList.add("hidden");
+            }
+        }
+
+        function quickAddCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            addToCart(product.id, product.tallas[0]);
+        }
+
+        function addToCart(productId, talla) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(item => item.product.id === productId && item.talla === talla);
+
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({
+                    product,
+                    talla,
+                    quantity: 1
+                });
+            }
+
+            updateCartUI();
+            toggleCart(true);
+        }
+
+        function updateCartQuantity(productId, talla, offset) {
+            const item = cart.find(item => item.product.id === productId && item.talla === talla);
+            if (!item) return;
+
+            item.quantity += offset;
+            if (item.quantity <= 0) {
+                cart = cart.filter(i => !(i.product.id === productId && i.talla === talla));
+            }
+
+            updateCartUI();
+        }
+
+        function removeFromCart(productId, talla) {
+            cart = cart.filter(i => !(i.product.id === productId && i.talla === talla));
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const countBadge = document.getElementById("cartCount");
+            const totalCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+            countBadge.innerText = totalCount;
+
+            const container = document.getElementById("cartItemsContainer");
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 flex-grow flex flex-col justify-center items-center">
+                        <i data-lucide="shopping-bag" class="w-16 h-16 text-gray-700 mb-4"></i>
+                        <h4 class="font-bold text-white mb-2">Tu carrito está vacío</h4>
+                        <p class="text-xs text-gray-500 max-w-xs">Anímate a explorar todas nuestras categorías para encontrar el calzado ideal.</p>
+                    </div>
+                `;
+                document.getElementById("cartSubtotal").innerText = "$0";
+                document.getElementById("cartTotal").innerText = "$0";
+                initLucide();
+                return;
+            }
+
+            container.innerHTML = cart.map(item => {
+                const p = item.product;
+                return `
+                    <div class="flex gap-4 bg-gray-950/40 p-4 border border-gray-800 rounded-2xl relative animate-fade-in">
+                        <button onclick="removeFromCart(${p.id}, ${item.talla})" class="absolute top-2 right-2 text-gray-500 hover:text-white transition-colors">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                        
+                        <div class="w-20 h-20 bg-gray-900 rounded-xl flex items-center justify-center p-1 border border-gray-800/80">
+                            <img src="${p.image}" alt="${p.name}" class="w-full h-full object-contain">
+                        </div>
+
+                        <div class="flex-grow flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-white text-sm line-clamp-1 pr-6">${p.name}</h4>
+                                <span class="text-[10px] text-gray-500 font-extrabold uppercase mt-1 block">TALLA: ${item.talla} US</span>
+                            </div>
+                            <div class="flex justify-between items-center mt-2">
+                                <div class="flex items-center bg-gray-900 border border-gray-800 rounded-lg overflow-hidden">
+                                    <button onclick="updateCartQuantity(${p.id}, ${item.talla}, -1)" class="px-2.5 py-1 text-gray-400 hover:text-white hover:bg-gray-800 transition-all">-</button>
+                                    <span class="px-3 text-xs font-bold text-white">${item.quantity}</span>
+                                    <button onclick="updateCartQuantity(${p.id}, ${item.talla}, 1)" class="px-2.5 py-1 text-gray-400 hover:text-white hover:bg-gray-800 transition-all">+</button>
+                                </div>
+                                <span class="text-sm font-black text-white">$${formatPrice(p.price * item.quantity)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            const subtotal = cart.reduce((acc, item) => acc + (item.product.price * item.quantity), 0);
+            document.getElementById("cartSubtotal").innerText = `$${formatPrice(subtotal)}`;
+            document.getElementById("cartTotal").innerText = `$${formatPrice(subtotal)}`;
+
+            initLucide();
+        }
+
+        function toggleCart(show) {
+            const drawer = document.getElementById("cartDrawer");
+            if (show) {
+                drawer.classList.remove("hidden");
+                updateCartUI();
+            } else {
+                drawer.classList.add("hidden");
+            }
+        }
+
+        function startCheckout() {
+            if (cart.length === 0) return;
+            toggleCart(false);
+            document.getElementById("checkoutModal").classList.remove("hidden");
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById("checkoutModal").classList.add("hidden");
+            cart = [];
+            updateCartUI();
+        }
+
+        function formatPrice(number) {
+            return number.toLocaleString('es-CO');
+        }
+    </script>
+</body>
+</html>
